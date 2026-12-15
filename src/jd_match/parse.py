@@ -37,9 +37,17 @@ Rules:
 </job_description>"""
 
 
+def _require_text(text: str, what: str) -> None:
+    # Blank input would only invite the model to make something up.
+    if not text.strip():
+        raise ValueError(f"{what} text is empty")
+
+
 def parse_cv(text: str) -> CV:
+    _require_text(text, "CV")
     return structured(CV_PROMPT.format(skill_rules=SKILL_RULES, text=text), CV)
 
 
 def parse_jd(text: str) -> JobDescription:
+    _require_text(text, "Job description")
     return structured(JD_PROMPT.format(skill_rules=SKILL_RULES, text=text), JobDescription)

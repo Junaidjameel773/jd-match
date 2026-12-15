@@ -32,6 +32,13 @@ def test_parse_jd(calls) -> None:
     assert "nice_to_have_skills" in calls[0]
 
 
+@pytest.mark.parametrize("fn", [parse.parse_cv, parse.parse_jd])
+def test_blank_input_raises_without_llm_call(calls, fn) -> None:
+    with pytest.raises(ValueError, match="empty"):
+        fn("  \n\t ")
+    assert calls == []
+
+
 def test_input_with_braces_is_kept_verbatim(calls) -> None:
     parse.parse_cv("Wrote {templated} configs")
     assert "Wrote {templated} configs" in calls[0]
