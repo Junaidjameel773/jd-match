@@ -38,6 +38,11 @@ def test_analysis_result_from_dict() -> None:
     assert result.rewrites[0].suggested == "Shipped X"
 
 
+@pytest.mark.parametrize("score", [0, 100])
+def test_analysis_result_accepts_boundary_scores(score: int) -> None:
+    assert AnalysisResult(score=score).score == score
+
+
 @pytest.mark.parametrize("score", [-1, 101])
 def test_analysis_result_rejects_out_of_range_score(score: int) -> None:
     with pytest.raises(ValidationError):
