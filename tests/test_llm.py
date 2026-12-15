@@ -51,6 +51,19 @@ def test_missing_api_key_raises_at_call_time(monkeypatch) -> None:
         llm.structured("x", JobDescription)
 
 
+def test_load_dotenv(tmp_path, monkeypatch) -> None:
+    env = tmp_path / ".env"
+    env.write_text('# comment\nJD_MATCH_MODEL="claude-haiku-5-5"\nANTHROPIC_API_KEY=from-file\n\n')
+    environ = {"ANTHROPIC_API_KEY": "already-set"}
+    monkeypatch.setattr(llm.os, "environ", environ)
+    llm._load_dotenv(env)
+    assert environ == {"ANTHROPIC_API_KEY": "already-set", "JD_MATCH_MODEL": "claude-haiku-5-5"}
+
+
+def test_load_dotenv_missing_file(tmp_path) -> None:
+    llm._load_dotenv(tmp_path / "nope.env")  # no error
+
+
 def test_no_structured_output_raises(monkeypatch) -> None:
     monkeypatch.setattr(FakeClient, "reply", "")
     with pytest.raises(RuntimeError, match="no structured output"):
