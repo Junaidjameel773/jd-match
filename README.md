@@ -26,7 +26,7 @@ It ships as a FastAPI service with a small Streamlit front end.
 | --- | --- | --- |
 | Health endpoint | `GET /health` returns service status and version | Shipped |
 | CV / JD text extraction | Read PDF, DOCX, and plain-text uploads | Shipped |
-| Structured parsing | LLM turns CV and JD into typed skills, experience, and requirements | Planned |
+| Structured parsing | LLM turns CV and JD into typed skills, experience, and requirements | Shipped |
 | Match score | Deterministic 0-100 score from required and nice-to-have skill overlap | Planned |
 | Missing skills | Required skills from the JD not evidenced in the CV | Planned |
 | Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Planned |
