@@ -1,0 +1,19 @@
+Riley Sample
+Data Analyst
+
+Summary
+Data analyst with four years of experience turning sales and marketing data into reports.
+
+Skills
+SQL, Excel, Tableau, Python, pandas
+
+Experience
+Data Analyst - Initech Marketing (2020 - present)
+- Built weekly Tableau dashboards used by 30 account managers.
+- Automated monthly Excel reporting with Python and pandas, saving 10 hours per month.
+
+Junior Analyst - Contoso Retail (2019 - 2020)
+- Wrote SQL queries to reconcile store sales with finance records.
+
+Education
+BA Economics, Sample College

@@ -1,0 +1,21 @@
+{
+  "name": "Riley Sample",
+  "summary": "Data analyst with four years of experience turning sales and marketing data into reports.",
+  "skills": ["sql", "excel", "tableau", "python", "pandas"],
+  "experience": [
+    {
+      "title": "Data Analyst",
+      "company": "Initech Marketing",
+      "bullets": [
+        "Built weekly Tableau dashboards used by 30 account managers.",
+        "Automated monthly Excel reporting with Python and pandas, saving 10 hours per month."
+      ]
+    },
+    {
+      "title": "Junior Analyst",
+      "company": "Contoso Retail",
+      "bullets": ["Wrote SQL queries to reconcile store sales with finance records."]
+    }
+  ],
+  "education": ["BA Economics, Sample College"]
+}

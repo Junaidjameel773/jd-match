@@ -1,0 +1,20 @@
+Machine Learning Engineer - Umbrella Analytics
+
+About the role
+Train, deploy, and monitor models that power our recommendation engine.
+
+Responsibilities
+- Train and evaluate deep learning models.
+- Deploy models to production on Kubernetes.
+- Build feature pipelines with Spark.
+
+Requirements
+- Python
+- PyTorch
+- Machine learning
+- Kubernetes
+- Spark
+
+Nice to have
+- MLflow
+- SQL
