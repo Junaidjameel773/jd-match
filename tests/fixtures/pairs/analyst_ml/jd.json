@@ -1,0 +1,11 @@
+{
+  "title": "Machine Learning Engineer",
+  "company": "Umbrella Analytics",
+  "required_skills": ["python", "pytorch", "machine learning", "kubernetes", "spark"],
+  "nice_to_have_skills": ["mlflow", "sql"],
+  "responsibilities": [
+    "Train and evaluate deep learning models.",
+    "Deploy models to production on Kubernetes.",
+    "Build feature pipelines with Spark."
+  ]
+}

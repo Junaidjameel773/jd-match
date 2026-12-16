@@ -1,0 +1,21 @@
+Sam Example
+Backend Engineer
+
+Summary
+Backend engineer with six years of experience building Python web services and data APIs.
+
+Skills
+Python, FastAPI, Django, PostgreSQL, Redis, Docker, AWS, REST APIs, Git
+
+Experience
+Senior Backend Engineer - Acme Logistics (2021 - present)
+- Designed and shipped a FastAPI order-tracking service handling 2M requests per day.
+- Cut p95 query latency by 40% by adding PostgreSQL indexes and a Redis cache.
+- Containerized six services with Docker and moved deployments to AWS ECS.
+
+Backend Developer - Northwind Retail (2018 - 2021)
+- Built Django REST endpoints for the internal inventory system.
+- Wrote integration tests that raised coverage from 45% to 85%.
+
+Education
+BSc Computer Science, Example University

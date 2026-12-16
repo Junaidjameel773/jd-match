@@ -1,0 +1,20 @@
+Backend Engineer (Python) - Globex Payments
+
+About the role
+You will build and run the APIs behind our payments platform.
+
+Responsibilities
+- Design, build, and operate Python services that process card payments.
+- Own database schemas and query performance.
+- Take part in the on-call rotation.
+
+Requirements
+- Strong Python experience
+- PostgreSQL
+- Docker
+- AWS
+- REST API design
+
+Nice to have
+- Kubernetes
+- Redis

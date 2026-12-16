@@ -1,0 +1,11 @@
+{
+  "title": "Backend Engineer (Python)",
+  "company": "Globex Payments",
+  "required_skills": ["python", "postgresql", "docker", "aws", "rest api"],
+  "nice_to_have_skills": ["kubernetes", "redis"],
+  "responsibilities": [
+    "Design, build, and operate Python services that process card payments.",
+    "Own database schemas and query performance.",
+    "Take part in the on-call rotation."
+  ]
+}
