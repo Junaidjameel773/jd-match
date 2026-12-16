@@ -30,7 +30,7 @@ It ships as a FastAPI service with a small Streamlit front end.
 | Match score | Deterministic 0-100 score from required and nice-to-have skill overlap | Shipped |
 | Missing skills | Required skills from the JD not evidenced in the CV | Shipped |
 | Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Planned |
-| REST API | `POST /analyze` for text and file input | Planned |
+| REST API | `POST /analyze` for text and file input | In progress (text input shipped) |
 | Web UI | Streamlit app for upload and results | Planned |
 | Docker | Container images and compose file for API and UI | Planned |
 
@@ -79,15 +79,22 @@ Settings are read from environment variables (or a `.env` file).
 | Method | Path | Description | Status |
 | --- | --- | --- | --- |
 | `GET` | `/health` | Service status and version | Shipped |
-| `POST` | `/analyze` | Analyze CV and JD supplied as text | Planned |
+| `POST` | `/analyze` | Analyze CV and JD supplied as text | Shipped |
 | `POST` | `/analyze/upload` | Analyze CV and JD supplied as files | Planned |
 
-Example:
+Examples:
 
 ```bash
 curl http://localhost:8000/health
 # {"status":"ok","version":"0.0.1"}
+
+curl -X POST http://localhost:8000/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"cv_text": "Python developer, 5 years of PostgreSQL...", "jd_text": "Backend engineer. Must have Python, Go..."}'
+# {"score":60,"matched_skills":["python"],"missing_skills":["go"],"rewrites":[]}
 ```
+
+`cv_text` and `jd_text` must be non-blank and at most 50,000 characters each (otherwise 422).
 
 ## Development
 
