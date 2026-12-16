@@ -46,5 +46,17 @@ def test_poor_fit_pair(monkeypatch) -> None:
     assert missing == ["pytorch", "machine learning", "kubernetes", "spark"]
 
 
+@pytest.mark.parametrize("name", ["backend", "analyst_ml"])
+def test_recorded_skills_appear_in_source_text(name: str) -> None:
+    # Recorded outputs must follow the parse prompt's rule: never invent skills.
+    pair = PAIRS / name
+    cv = CV.model_validate_json((pair / "cv.json").read_text())
+    jd = JobDescription.model_validate_json((pair / "jd.json").read_text())
+    cv_text = (pair / "cv.txt").read_text().casefold()
+    jd_text = (pair / "jd.txt").read_text().casefold()
+    assert [s for s in cv.skills if s not in cv_text] == []
+    assert [s for s in jd.required_skills + jd.nice_to_have_skills if s not in jd_text] == []
+
+
 def test_good_fit_scores_higher(monkeypatch) -> None:
     assert run_pair("backend", monkeypatch)[0] > run_pair("analyst_ml", monkeypatch)[0]
