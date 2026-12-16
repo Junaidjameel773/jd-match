@@ -62,6 +62,13 @@ def test_analyze_rejects_too_long_text(fake_llm) -> None:
     assert fake_llm == []
 
 
+def test_analyze_accepts_text_at_the_limit_after_trimming(fake_llm) -> None:
+    text = "x" * MAX_TEXT_CHARS
+    response = client.post("/analyze", json={"cv_text": f"  {text}\n", "jd_text": "the job"})
+    assert response.status_code == 200
+    assert fake_llm[0] == text
+
+
 def test_analyze_is_in_openapi_schema() -> None:
     op = client.get("/openapi.json").json()["paths"]["/analyze"]["post"]
     ok = op["responses"]["200"]["content"]["application/json"]["schema"]
