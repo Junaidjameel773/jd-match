@@ -32,6 +32,11 @@ def test_missing_skills_keep_jd_order_and_skip_nice_to_have() -> None:
     assert missing == ["kubernetes", "aws", "go"]
 
 
+def test_skill_repeated_in_jd_is_matched_once() -> None:
+    cv = CV(skills=["python"])
+    assert score(cv, jd(["python", "Python"], ["python"])) == (100, ["python"], [])
+
+
 def test_deterministic() -> None:
     cv, job = CV(skills=["python"]), jd(["python", "go", "rust"], ["docker", "aws"])
     first = score(cv, job)

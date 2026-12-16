@@ -22,6 +22,10 @@ def score(cv: CV, jd: JobDescription) -> tuple[int, list[str], list[str]]:
     have = {_norm(s) for s in cv.skills}
     required, nice = jd.required_skills, jd.nice_to_have_skills
     value = round(100 * (0.8 * _hit_ratio(required, have) + 0.2 * _hit_ratio(nice, have)))
-    matched = [s for s in required + nice if _norm(s) in have]
+    # A JD may repeat a skill (e.g. in both lists); report each matched skill once.
+    matched: dict[str, str] = {}
+    for s in required + nice:
+        if _norm(s) in have:
+            matched.setdefault(_norm(s), s)
     missing = [s for s in required if _norm(s) not in have]
-    return value, matched, missing
+    return value, list(matched.values()), missing
