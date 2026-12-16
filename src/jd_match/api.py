@@ -37,9 +37,12 @@ def analyze(cv_text: str, jd_text: str, rewrites: bool = True) -> AnalysisResult
 def _read_upload(upload: UploadFile) -> str:
     """Return the text of an uploaded file; 415 for unsupported types, 413 for big files."""
     name = upload.filename or ""
-    if Path(name).suffix.lower() not in SUPPORTED_EXTENSIONS:
+    ext = Path(name).suffix.lower()
+    if ext not in SUPPORTED_EXTENSIONS:
         raise HTTPException(
-            415, f"Unsupported file type: {name!r}; use {', '.join(SUPPORTED_EXTENSIONS)}"
+            415,
+            f"Unsupported file type {ext or '(none)'} for {name!r}; "
+            f"use {', '.join(SUPPORTED_EXTENSIONS)}",
         )
     data = upload.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:

@@ -119,11 +119,21 @@ def test_upload_too_large(fake_llm) -> None:
     assert fake_llm == []
 
 
-def test_upload_unsupported_type(fake_llm) -> None:
-    response = upload({"cv_file": ("cv.rtf", b"data")}, {"jd_text": "job"})
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [("cv.rtf", "Unsupported file type .rtf for 'cv.rtf'"), ("cv", "type (none) for 'cv'")],
+)
+def test_upload_unsupported_type(fake_llm, name, message) -> None:
+    response = upload({"cv_file": (name, b"data")}, {"jd_text": "job"})
     assert response.status_code == 415
-    assert ".rtf" in response.json()["detail"]
+    assert message in response.json()["detail"]
     assert fake_llm == []
+
+
+def test_upload_extension_is_case_insensitive(fake_llm) -> None:
+    response = upload({"cv_file": ("CV.TXT", b"my cv")}, {"jd_text": "job"})
+    assert response.status_code == 200
+    assert fake_llm == ["my cv", "job"]
 
 
 def test_upload_corrupt_file(fake_llm) -> None:
