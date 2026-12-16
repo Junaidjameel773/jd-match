@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
 from jd_match import __version__, api
-from jd_match.api import MAX_TEXT_CHARS, app
+from jd_match.api import MAX_TEXT_CHARS, MAX_UPLOAD_BYTES, app
 from jd_match.schemas import CV, JobDescription
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 client = TestClient(app)
 
@@ -73,3 +77,74 @@ def test_analyze_is_in_openapi_schema() -> None:
     op = client.get("/openapi.json").json()["paths"]["/analyze"]["post"]
     ok = op["responses"]["200"]["content"]["application/json"]["schema"]
     assert ok == {"$ref": "#/components/schemas/AnalysisResult"}
+
+
+def upload(files: dict, data: dict | None = None):
+    return client.post("/analyze/upload", files=files, data=data or {})
+
+
+@pytest.mark.parametrize("name", ["sample.pdf", "sample.docx", "sample.txt"])
+def test_upload_with_jd_file(fake_llm, name) -> None:
+    files = {"cv_file": (name, (FIXTURES / name).read_bytes()), "jd_file": ("jd.md", b"the job")}
+    response = upload(files)
+    assert response.status_code == 200
+    assert response.json()["score"] == 60
+    assert "Python developer with PostgreSQL experience" in fake_llm[0]
+    assert fake_llm[1] == "the job"
+
+
+def test_upload_with_jd_text(fake_llm) -> None:
+    response = upload({"cv_file": ("cv.txt", b"my cv")}, {"jd_text": "the job"})
+    assert response.status_code == 200
+    assert fake_llm == ["my cv", "the job"]
+
+
+@pytest.mark.parametrize("both", [False, True])
+def test_upload_needs_exactly_one_jd(fake_llm, both) -> None:
+    files = {"cv_file": ("cv.txt", b"my cv")}
+    data = {}
+    if both:
+        files["jd_file"] = ("jd.txt", b"the job")
+        data["jd_text"] = "the job"
+    response = upload(files, data)
+    assert response.status_code == 422
+    assert "exactly one of jd_file or jd_text" in response.json()["detail"]
+    assert fake_llm == []
+
+
+def test_upload_too_large(fake_llm) -> None:
+    response = upload({"cv_file": ("cv.txt", b"x" * (MAX_UPLOAD_BYTES + 1))}, {"jd_text": "job"})
+    assert response.status_code == 413
+    assert "larger than 5 MB" in response.json()["detail"]
+    assert fake_llm == []
+
+
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [("cv.rtf", "Unsupported file type .rtf for 'cv.rtf'"), ("cv", "type (none) for 'cv'")],
+)
+def test_upload_unsupported_type(fake_llm, name, message) -> None:
+    response = upload({"cv_file": (name, b"data")}, {"jd_text": "job"})
+    assert response.status_code == 415
+    assert message in response.json()["detail"]
+    assert fake_llm == []
+
+
+def test_upload_extension_is_case_insensitive(fake_llm) -> None:
+    response = upload({"cv_file": ("CV.TXT", b"my cv")}, {"jd_text": "job"})
+    assert response.status_code == 200
+    assert fake_llm == ["my cv", "job"]
+
+
+def test_upload_corrupt_file(fake_llm) -> None:
+    response = upload({"cv_file": ("cv.pdf", b"not a pdf")}, {"jd_text": "job"})
+    assert response.status_code == 422
+    assert "not a valid .pdf" in response.json()["detail"]
+    assert fake_llm == []
+
+
+def test_upload_blank_extracted_text(fake_llm) -> None:
+    response = upload({"cv_file": ("cv.txt", b"  \n ")}, {"jd_text": "job"})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["cv_text"]
+    assert fake_llm == []

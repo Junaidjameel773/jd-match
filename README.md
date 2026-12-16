@@ -30,7 +30,7 @@ It ships as a FastAPI service with a small Streamlit front end.
 | Match score | Deterministic 0-100 score from required and nice-to-have skill overlap | Shipped |
 | Missing skills | Required skills from the JD not evidenced in the CV | Shipped |
 | Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Planned |
-| REST API | `POST /analyze` for text and file input | In progress (text input shipped) |
+| REST API | `POST /analyze` for text and file input | Shipped |
 | Web UI | Streamlit app for upload and results | Planned |
 | Docker | Container images and compose file for API and UI | Planned |
 
@@ -80,7 +80,7 @@ Settings are read from environment variables (or a `.env` file).
 | --- | --- | --- | --- |
 | `GET` | `/health` | Service status and version | Shipped |
 | `POST` | `/analyze` | Analyze CV and JD supplied as text | Shipped |
-| `POST` | `/analyze/upload` | Analyze CV and JD supplied as files | Planned |
+| `POST` | `/analyze/upload` | Analyze CV and JD supplied as files | Shipped |
 
 Examples:
 
@@ -95,6 +95,16 @@ curl -X POST http://localhost:8000/analyze \
 ```
 
 `cv_text` and `jd_text` must be non-blank and at most 50,000 characters each (otherwise 422).
+
+`/analyze/upload` takes multipart form data: a `cv_file` plus either a `jd_file` or a `jd_text`
+field. Files must be `.pdf`, `.docx`, `.txt`, or `.md` (otherwise 415) and at most 5 MB
+(otherwise 413).
+
+```bash
+curl -X POST http://localhost:8000/analyze/upload \
+  -F cv_file=@cv.pdf \
+  -F jd_file=@job.txt
+```
 
 ## Development
 

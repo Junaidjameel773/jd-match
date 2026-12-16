@@ -9,6 +9,8 @@ from docx import Document
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt", ".md")
+
 
 def _read(ext: str, data: bytes) -> str:
     if ext == ".pdf":
@@ -17,7 +19,9 @@ def _read(ext: str, data: bytes) -> str:
         return "\n".join(p.text for p in Document(io.BytesIO(data)).paragraphs)
     if ext in (".txt", ".md"):
         return data.decode("utf-8", errors="replace")
-    raise ValueError(f"Unsupported file type: {ext or '(none)'}; use .pdf, .docx, .txt or .md")
+    raise ValueError(
+        f"Unsupported file type: {ext or '(none)'}; use {', '.join(SUPPORTED_EXTENSIONS)}"
+    )
 
 
 def extract_text(filename: str, data: bytes) -> str:
