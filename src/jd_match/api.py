@@ -8,6 +8,7 @@ from pydantic import BaseModel, StringConstraints, ValidationError
 from jd_match import __version__
 from jd_match.extract import SUPPORTED_EXTENSIONS, extract_text
 from jd_match.parse import parse_cv, parse_jd
+from jd_match.rewrite import suggest_rewrites
 from jd_match.schemas import AnalysisResult
 from jd_match.score import score
 
@@ -28,10 +29,15 @@ class AnalyzeRequest(BaseModel):
 
 
 def analyze(cv_text: str, jd_text: str, rewrites: bool = True) -> AnalysisResult:
-    """Parse both texts, score the match, and (later) suggest bullet rewrites."""
-    value, matched, missing = score(parse_cv(cv_text), parse_jd(jd_text))
-    # ponytail: rewrites stay empty until the bullet-rewrite feature (#9) lands.
-    return AnalysisResult(score=value, matched_skills=matched, missing_skills=missing)
+    """Parse both texts, score the match, and optionally suggest bullet rewrites."""
+    cv, jd = parse_cv(cv_text), parse_jd(jd_text)
+    value, matched, missing = score(cv, jd)
+    return AnalysisResult(
+        score=value,
+        matched_skills=matched,
+        missing_skills=missing,
+        rewrites=suggest_rewrites(cv, jd) if rewrites else [],
+    )
 
 
 def _read_upload(upload: UploadFile) -> str:

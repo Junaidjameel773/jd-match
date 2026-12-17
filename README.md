@@ -29,7 +29,7 @@ It ships as a FastAPI service with a small Streamlit front end.
 | Structured parsing | LLM turns CV and JD into typed skills, experience, and requirements | Shipped |
 | Match score | Deterministic 0-100 score from required and nice-to-have skill overlap | Shipped |
 | Missing skills | Required skills from the JD not evidenced in the CV | Shipped |
-| Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Planned |
+| Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Shipped |
 | REST API | `POST /analyze` for text and file input | Shipped |
 | Web UI | Streamlit app for upload and results | Planned |
 | Docker | Container images and compose file for API and UI | Planned |
@@ -95,6 +95,9 @@ curl -X POST http://localhost:8000/analyze \
 ```
 
 `cv_text` and `jd_text` must be non-blank and at most 50,000 characters each (otherwise 422).
+`rewrites` (default `true`) returns up to 5 suggested rewrites of CV bullets, each with the
+`original` bullet, a `suggested` version in the JD's language, and a `reason`; set it to
+`false` to skip that LLM call.
 
 `/analyze/upload` takes multipart form data: a `cv_file` plus either a `jd_file` or a `jd_text`
 field. Files must be `.pdf`, `.docx`, `.txt`, or `.md` (otherwise 415) and at most 5 MB
