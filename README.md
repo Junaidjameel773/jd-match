@@ -139,12 +139,14 @@ the CV or JD text).
 ```bash
 uv sync                    # install dependencies
 uv run pytest              # run tests
+uv run pytest -m live      # opt-in smoke test against the real LLM (needs ANTHROPIC_API_KEY)
 uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run uvicorn jd_match.api:app --reload   # run the API locally
 ```
 
-CI runs `ruff check`, `ruff format --check`, and `pytest` on every push and pull request.
+CI runs `ruff check`, `ruff format --check`, and `pytest` on every push and pull request. The
+live LLM test is skipped there and by default locally.
 
 ## Roadmap
 
