@@ -14,7 +14,7 @@ client = TestClient(app)
 
 @pytest.fixture
 def fake_llm(monkeypatch):
-    """Replace parsing with canned results; record the texts that reached the parser."""
+    """Replace the LLM steps with canned results; record the texts that reached the parser."""
     seen = []
 
     def fake_cv(text):
@@ -27,6 +27,7 @@ def fake_llm(monkeypatch):
 
     monkeypatch.setattr(api, "parse_cv", fake_cv)
     monkeypatch.setattr(api, "parse_jd", fake_jd)
+    monkeypatch.setattr(api, "suggest_rewrites", lambda cv, jd: [])
     return seen
 
 
