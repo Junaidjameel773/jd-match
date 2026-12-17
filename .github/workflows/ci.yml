@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v7
       # Build only (no push), then check both services come up.
       - run: docker compose up --build --detach --wait
-      - run: curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://localhost:8000/health
-      - run: curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://localhost:8501/_stcore/health
+      - run: curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8000/health
+      - run: curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8501/_stcore/health
       - if: failure()
         run: docker compose logs
