@@ -176,6 +176,13 @@ compared trimmed and case-insensitively. An empty list counts as 1.0. Missing sk
 required skills not found in the CV. In the example above, the CV has 1 of 5 required skills
 and 1 of 2 nice-to-haves: `round(100 * (0.8 * 0.2 + 0.2 * 0.5)) = 26`.
 
+## Privacy
+
+CV and job-description text is sent to the LLM provider (Anthropic) for parsing and rewrite
+suggestions. jd-match does not store it: there is no database, uploads are only held for the
+duration of the request (large ones in a temporary file that is deleted afterwards), and logs
+record only each LLM call's duration and outcome.
+
 ## Development
 
 ```bash
