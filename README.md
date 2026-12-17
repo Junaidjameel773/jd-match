@@ -31,7 +31,7 @@ It ships as a FastAPI service with a small Streamlit front end.
 | Missing skills | Required skills from the JD not evidenced in the CV | Shipped |
 | Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Shipped |
 | REST API | `POST /analyze` for text and file input | Shipped |
-| Web UI | Streamlit app for upload and results | Planned |
+| Web UI | Streamlit app for upload and results | Shipped |
 | Docker | Container images and compose file for API and UI | Planned |
 
 ## Architecture
@@ -63,6 +63,15 @@ uv run uvicorn jd_match.api:app --reload
 ```
 
 Then open http://localhost:8000/health or the interactive docs at http://localhost:8000/docs.
+
+To use the web UI, keep the API running and start Streamlit in a second terminal:
+
+```bash
+uv run streamlit run src/jd_match/ui.py
+```
+
+It opens at http://localhost:8501. Upload or paste a CV and a job description, then click
+**Analyze**. The UI talks to the API at `JD_MATCH_API_URL` (default `http://localhost:8000`).
 
 ## Configuration
 
