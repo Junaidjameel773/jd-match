@@ -32,7 +32,7 @@ It ships as a FastAPI service with a small Streamlit front end.
 | Bullet rewrites | Suggested CV bullet rewrites targeted at the JD | Shipped |
 | REST API | `POST /analyze` for text and file input | Shipped |
 | Web UI | Streamlit app for upload and results | Shipped |
-| Docker | Container images and compose file for API and UI | Planned |
+| Docker | Container images and compose file for API and UI | Shipped |
 
 ## Architecture
 
@@ -72,6 +72,16 @@ uv run streamlit run src/jd_match/ui.py
 
 It opens at http://localhost:8501. Upload or paste a CV and a job description, then click
 **Analyze**. The UI talks to the API at `JD_MATCH_API_URL` (default `http://localhost:8000`).
+
+### Docker
+
+```bash
+cp .env.example .env   # add your API key
+docker compose up --build
+```
+
+This builds one image and starts two services: the API at http://localhost:8000 and the UI at
+http://localhost:8501. Both read `.env`; the UI reaches the API over the compose network.
 
 ## Configuration
 
