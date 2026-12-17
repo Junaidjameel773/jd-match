@@ -91,6 +91,21 @@ def test_upload_full_pipeline(fake_structured, name) -> None:
     assert fake_structured == [CV, JobDescription, RewriteSuggestions]
 
 
+def test_analyze_rewrites_false_skips_rewrite_call(fake_structured) -> None:
+    body = {"cv_text": "my cv", "jd_text": "the job", "rewrites": False}
+    response = client.post("/analyze", json=body)
+    assert response.status_code == 200
+    assert response.json() == {**EXPECTED, "rewrites": []}
+    assert fake_structured == [CV, JobDescription]
+
+
+def test_upload_rewrites_false_skips_rewrite_call(fake_structured) -> None:
+    response = upload({"cv_file": ("cv.txt", b"my cv")}, {"jd_text": "job", "rewrites": "false"})
+    assert response.status_code == 200
+    assert response.json()["rewrites"] == []
+    assert fake_structured == [CV, JobDescription]
+
+
 def test_health() -> None:
     response = client.get("/health")
     assert response.status_code == 200
