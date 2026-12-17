@@ -118,6 +118,12 @@ curl -X POST http://localhost:8000/analyze/upload \
   -F jd_file=@job.txt
 ```
 
+LLM failures return a short `detail` message: `503` when `ANTHROPIC_API_KEY` is missing or the
+provider is rate limiting or overloaded, `504` when the request times out (120 s per attempt),
+and `502` for other provider errors, including output that does not match the schema. Failed
+calls are retried twice by the SDK first. Each LLM call's duration and outcome is logged (never
+the CV or JD text).
+
 ## Development
 
 ```bash

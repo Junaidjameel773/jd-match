@@ -1,12 +1,15 @@
+import logging
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, Form, HTTPException, UploadFile
+from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints, ValidationError
 
 from jd_match import __version__
 from jd_match.extract import SUPPORTED_EXTENSIONS, extract_text
+from jd_match.llm import LLMError
 from jd_match.parse import parse_cv, parse_jd
 from jd_match.rewrite import suggest_rewrites
 from jd_match.schemas import AnalysisResult
@@ -15,7 +18,15 @@ from jd_match.score import score
 MAX_TEXT_CHARS = 50_000
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
 app = FastAPI(title="jd-match", version=__version__)
+
+
+@app.exception_handler(LLMError)
+def llm_error(request: Request, exc: LLMError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
+
 
 InputText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_TEXT_CHARS)
