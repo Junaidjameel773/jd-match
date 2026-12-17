@@ -3,9 +3,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from jd_match import __version__, api
+from jd_match import __version__, api, parse, rewrite
 from jd_match.api import MAX_TEXT_CHARS, MAX_UPLOAD_BYTES, app
-from jd_match.schemas import CV, JobDescription
+from jd_match.rewrite import RewriteSuggestions
+from jd_match.schemas import CV, Experience, JobDescription, Rewrite
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -29,6 +30,65 @@ def fake_llm(monkeypatch):
     monkeypatch.setattr(api, "parse_jd", fake_jd)
     monkeypatch.setattr(api, "suggest_rewrites", lambda cv, jd: [])
     return seen
+
+
+CV_BULLET = "Wrote Python services backed by PostgreSQL"
+LLM_REPLIES = {
+    CV: CV(
+        skills=["python", "postgresql"],
+        experience=[Experience(title="Dev", company="Acme", bullets=[CV_BULLET])],
+    ),
+    JobDescription: JobDescription(title="Backend", required_skills=["python", "go"]),
+    RewriteSuggestions: RewriteSuggestions(
+        rewrites=[
+            Rewrite(original=CV_BULLET, suggested="Built Python backend APIs", reason="JD words"),
+            Rewrite(original="Not in the CV", suggested="x", reason="y"),
+        ]
+    ),
+}
+
+
+@pytest.fixture
+def fake_structured(monkeypatch):
+    """Patch only the LLM call, so the real parse, score, and rewrite code runs.
+
+    Returns the list of requested output types, one per LLM call.
+    """
+    calls = []
+
+    def structured(prompt, model_cls):
+        calls.append(model_cls)
+        return LLM_REPLIES[model_cls]
+
+    monkeypatch.setattr(parse, "structured", structured)
+    monkeypatch.setattr(rewrite, "structured", structured)
+    return calls
+
+
+EXPECTED = {
+    "score": 60,
+    "matched_skills": ["python"],
+    "missing_skills": ["go"],
+    "rewrites": [
+        {"original": CV_BULLET, "suggested": "Built Python backend APIs", "reason": "JD words"}
+    ],
+}
+
+
+def test_analyze_full_pipeline(fake_structured) -> None:
+    response = client.post("/analyze", json={"cv_text": "my cv", "jd_text": "the job"})
+    assert response.status_code == 200
+    assert response.json() == EXPECTED
+    assert fake_structured == [CV, JobDescription, RewriteSuggestions]
+
+
+@pytest.mark.parametrize("name", ["sample.txt", "sample.pdf"])
+def test_upload_full_pipeline(fake_structured, name) -> None:
+    files = {"cv_file": (name, (FIXTURES / name).read_bytes()), "jd_file": ("jd.txt", b"job")}
+    response = upload(files)
+    assert response.status_code == 200
+    assert response.json() == EXPECTED
+    assert fake_structured == [CV, JobDescription, RewriteSuggestions]
 
 
 def test_health() -> None:
