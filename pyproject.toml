@@ -1,6 +1,6 @@
 [project]
 name = "jd-match"
-version = "0.0.1"
+version = "0.3.0"
 description = "Compare a CV against a job description: match score, missing skills, and suggested CV bullet rewrites."
 readme = "README.md"
 license = "MIT"
