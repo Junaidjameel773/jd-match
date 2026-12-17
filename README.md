@@ -73,6 +73,8 @@ uv run streamlit run src/jd_match/ui.py
 It opens at http://localhost:8501. Upload or paste a CV and a job description, then click
 **Analyze**. The UI talks to the API at `JD_MATCH_API_URL` (default `http://localhost:8000`).
 
+![Streamlit UI showing a match score, matched and missing skills, and suggested rewrites](docs/ui.png)
+
 ### Docker
 
 ```bash
@@ -105,7 +107,7 @@ Examples:
 
 ```bash
 curl http://localhost:8000/health
-# {"status":"ok","version":"0.0.1"}
+# {"status":"ok","version":"0.3.0"}
 
 curl -X POST http://localhost:8000/analyze \
   -H 'Content-Type: application/json' \
@@ -122,10 +124,35 @@ curl -X POST http://localhost:8000/analyze \
 field. Files must be `.pdf`, `.docx`, `.txt`, or `.md` (otherwise 415) and at most 5 MB
 (otherwise 413).
 
+Using one of the fixture pairs in this repo:
+
 ```bash
 curl -X POST http://localhost:8000/analyze/upload \
-  -F cv_file=@cv.pdf \
-  -F jd_file=@job.txt
+  -F cv_file=@tests/fixtures/pairs/analyst_ml/cv.txt \
+  -F jd_file=@tests/fixtures/pairs/analyst_ml/jd.txt
+```
+
+Example response (`AnalysisResult`). The score and skill lists follow from the parsed CV and
+JD; rewrite wording comes from the LLM and varies between runs.
+
+```json
+{
+  "score": 26,
+  "matched_skills": ["python", "sql"],
+  "missing_skills": ["pytorch", "machine learning", "kubernetes", "spark"],
+  "rewrites": [
+    {
+      "original": "Automated monthly Excel reporting with Python and pandas, saving 10 hours per month.",
+      "suggested": "Built Python and pandas data pipelines that automated monthly reporting, saving 10 hours per month.",
+      "reason": "Frames the work as a Python data pipeline, closer to the role's feature pipeline responsibilities."
+    },
+    {
+      "original": "Wrote SQL queries to reconcile store sales with finance records.",
+      "suggested": "Wrote SQL queries to validate and reconcile sales data against finance records.",
+      "reason": "Highlights SQL data validation, a nice-to-have skill for the role."
+    }
+  ]
+}
 ```
 
 LLM failures return a short `detail` message: `503` when `ANTHROPIC_API_KEY` is missing or the
@@ -133,6 +160,21 @@ provider is rate limiting or overloaded, `504` when the request times out (120 s
 and `502` for other provider errors, including output that does not match the schema. Failed
 calls are retried twice by the SDK first. Each LLM call's duration and outcome is logged (never
 the CV or JD text).
+
+## How scoring works
+
+The LLM only extracts structured data (CV skills, JD required and nice-to-have skills). The
+score itself is computed in plain Python, so the same parsed CV and JD always give the same
+result:
+
+```
+score = round(100 * (0.8 * required_hit_ratio + 0.2 * nice_to_have_hit_ratio))
+```
+
+Each hit ratio is the share of the JD's skills in that list that appear in the CV's skills,
+compared trimmed and case-insensitively. An empty list counts as 1.0. Missing skills are the
+required skills not found in the CV. In the example above, the CV has 1 of 5 required skills
+and 1 of 2 nice-to-haves: `round(100 * (0.8 * 0.2 + 0.2 * 0.5)) = 26`.
 
 ## Development
 
@@ -145,8 +187,9 @@ uv run ruff format .       # format
 uv run uvicorn jd_match.api:app --reload   # run the API locally
 ```
 
-CI runs `ruff check`, `ruff format --check`, and `pytest` on every push and pull request. The
-live LLM test is skipped there and by default locally.
+CI runs `ruff check`, `ruff format --check`, and `pytest` on every push and pull request, and
+builds the Docker image and checks both services start. The live LLM test is skipped there and
+by default locally.
 
 ## Roadmap
 
